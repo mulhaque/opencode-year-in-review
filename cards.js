@@ -7,9 +7,7 @@
   const RM = compact(WD.tokens.reasoning);
   const cacheRead = Number(WD.tokens.cacheRead) || 0;
   const cacheWrite = Number(WD.tokens.cacheWrite) || 0;
-  const byHour = WD.byHour && WD.byHour.length ? WD.byHour : new Array(24).fill(0);
-  const busiestHour = Math.max(0, byHour.indexOf(Math.max(...byHour)));
-  const hourClock = String(busiestHour).padStart(2,"0") + ":00";
+  const totalSteps = Number(WD.steps) || 0;
   const year = String(WD.dateRange && WD.dateRange.toDay || WD.generatedAt || new Date().toISOString()).slice(0,4);
   const ROMAN = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
   const toRoman = (n) => { let x = Number(n); if(!Number.isFinite(x) || x < 1 || x > 3999) return String(n); let out = ""; for(const [v,s] of ROMAN){ while(x >= v){ out += s; x -= v; } } return out; };
@@ -34,10 +32,10 @@
       lines: [`${TB} tokens through the workshop.`,"You kept the lamp on."]
     },
     {
-      id: "midnight", numeral: "II", title: "The Busy Hour", kicker: "THE HOUR THAT BURNED BRIGHTEST", rarity: "RARE ARCANA", foil: 0.7,
+      id: "midnight", numeral: "II", title: "The Clockwork", kicker: "EVERY TURN OF THE GEAR", rarity: "RARE ARCANA", foil: 0.7,
       bg: ["#0d1728","#0b111d","#e6b15f"], accent: "#ffd58a",
-      footLeft: `BUSIEST HOUR  ·  ${hourClock}`, footRight: "II / VII",
-      lines: [`${byHour[busiestHour].toLocaleString("en-US")} messages at the busiest hour.`, `The wick burned brightest at ${hourClock}.`]
+      footLeft: `${totalSteps.toLocaleString("en-US")} STEPS`, footRight: "II / VII",
+      lines: [`${totalSteps.toLocaleString("en-US")} steps through the year.`, "Every turn moved the work on."]
     },
     {
       id: "fixer", numeral: "III", title: "The Fixer", kicker: "THE MAKER'S HAND", rarity: "COMMON ARCANA", foil: 0.52,

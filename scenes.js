@@ -26,7 +26,7 @@
   const streakRange = (D) => {
     const given = D.longestStreakRange;
     if(given && given.fromDay && given.toDay) return given;
-    const days = (D.days || []).map(d=>d.day).sort();
+    const days = (D.activity || []).map(a=>a.day).sort();
     if(!days.length) return { fromDay:"", toDay:"" };
     let best = { fromDay:days[0], toDay:days[0] }, bestLen = 1, runLen = 1, runStart = days[0], prev = days[0];
     for(let i=1;i<days.length;i++){
@@ -339,7 +339,7 @@
     let art = "";
     if (kind === "days") {
       const D = window.WORKSHOP_DATA;
-      const days = D.days.map(d=>d.day);
+      const days = (D.activity || []).map(a=>a.day);
       const start = Date.parse(days[0]);
       const end = Date.parse(days[days.length-1]);
       const set = new Set(days);
@@ -383,12 +383,13 @@
       <g class="bob" fill="#ffe1a2"><circle cx="400" cy="168" r="5"/><circle cx="630" cy="400" r="4"/><circle cx="174" cy="400" r="3"/></g>`;
     } else if (kind === "peak") {
       const D = window.WORKSHOP_DATA;
-      const ds = D.days;
-      const peakLabel = shortDate(D.peakTokensDay.day);
-      const max = Math.max(...ds.map(d=>d.tokens||0));
-      const pts = ds.map((d,i)=>{ const x=156+i*(488/(ds.length-1)); const y=668-(d.tokens/max)*190; return `${x.toFixed(1)},${y.toFixed(1)}`;}).join(" ");
-      const peakIdx = ds.reduce((best,d,i)=>d.tokens>(ds[best]?.tokens||0)?i:best,0);
-      const px=156+peakIdx*(488/(ds.length-1)), py=668-(ds[peakIdx].tokens/max)*190;
+      const ds = D.activity || [];
+      const peakLabel = shortDate(D.peakStepsDay.day);
+      const max = Math.max(1, ...ds.map(d=>Number(d.steps)||0));
+      const span = Math.max(1, ds.length - 1);
+      const pts = ds.map((d,i)=>{ const x=156+i*(488/span); const y=668-((Number(d.steps)||0)/max)*190; return `${x.toFixed(1)},${y.toFixed(1)}`;}).join(" ");
+      const peakIdx = ds.reduce((best,d,i)=>(Number(d.steps)||0)>(Number(ds[best]?.steps)||0)?i:best,0);
+      const px=156+peakIdx*(488/span), py=668-((Number(ds[peakIdx]?.steps)||0)/max)*190;
       art = `
       <defs><linearGradient id="cGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff1c9"/><stop offset="45%" stop-color="#e2a958"/><stop offset="100%" stop-color="#8e5725"/></linearGradient><radialGradient id="cGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe0a0" stop-opacity=".8"/><stop offset="100%" stop-color="#c5793a" stop-opacity="0"/></radialGradient></defs>
       <ellipse cx="400" cy="698" rx="265" ry="20" fill="#000" opacity=".48"/>
@@ -432,12 +433,11 @@
     const tb = (v) => { v = Number(v) || 0; return v >= 1e9 ? (v/1e9).toFixed(2)+"B" : v >= 1e6 ? (v/1e6).toFixed(1)+"M" : v >= 1e3 ? Math.round(v/1e3)+"K" : n(v); };
     const topTools = (D.tools || []).slice(0,4).map(([name,count])=>[n(count), toolName(name)]);
     while(topTools.length < 4) topTools.push(["0","unused"]);
-    const busiestHour = Math.max(0, D.byHour.indexOf(Math.max(...D.byHour)));
     const map = {
       furnace: { center:tb(D.tokens.totalProcessed), sub:"TOKENS THROUGH", accent:"#ff9a4d", nodes:[[tb(D.tokens.input),"fresh input"],[tb(D.tokens.cacheRead),"cache read"],[tb(D.tokens.output),"written out"],[tb(D.tokens.reasoning),"reasoning"]] },
       workbench: { center:n(D.toolCalls), sub:"TOOL CALLS", accent:"#e9b85c", nodes:topTools },
       library: { center:tb(Number(D.tokens.cacheRead) + Number(D.tokens.cacheWrite)), sub:"CACHED TOKENS", accent:"#dfa664", nodes:[[tb(D.tokens.reasoning),"reasoning"],[tb(D.tokens.output),"output"],[tb(D.tokens.cacheRead),"cache read"],[tb(D.tokens.cacheWrite),"cache write"]] },
-      clock: { center:n(D.activeDays), sub:"ACTIVE DAYS", accent:"#edc77f", nodes:[[String(D.longestStreak),"day streak"],[new Date(D.peakTokensDay.day+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}),tb(D.peakTokensDay.tokens)+" peak"],[new Date(D.peakMsgsDay.day+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}),n(D.peakMsgsDay.msgs)+" msgs"],[String(busiestHour).padStart(2,"0")+":00","busiest hour"]] },
+      clock: { center:n(D.activeDays), sub:"ACTIVE DAYS", accent:"#edc77f", nodes:[[String(D.longestStreak),"day streak"],[shortDate(D.peakStepsDay.day),n(D.peakStepsDay.steps)+" peak steps"],[n(D.prompts),"prompts"],[n(D.sessions),"sessions"]] },
     }[roomId];
     const pos = [[160,120],[640,120],[640,560],[160,560]];
     const nodes = map.nodes.map(([val,label],i)=>{ const [x,y]=pos[i]; const lines = i===0||i===3 ? `<path d="M${x+14} ${y} H400 V400" fill="none" stroke="${map.accent}" stroke-width="1.5" opacity=".45" class="draw"/>` : `<path d="M${x-14} ${y} H400 V400" fill="none" stroke="${map.accent}" stroke-width="1.5" opacity=".45" class="draw"/>`; return `<g>${lines}<g class="pulse" style="animation-delay:${i*.5}s"><circle cx="${x}" cy="${y}" r="6" fill="${map.accent}"/><circle cx="${x}" cy="${y}" r="18" fill="none" stroke="${map.accent}" stroke-width="1" opacity=".4"/></g><text x="${x}" y="${y+42}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#f8e7c6">${val}</text><text x="${x}" y="${y+66}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.5" fill="#b9a78a">${label}</text></g>`; }).join("");

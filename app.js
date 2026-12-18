@@ -35,19 +35,17 @@
   const cacheShare = sharePct(cacheTotal);
   const reasoningVsOutput = output > 0 ? (reasoning / output * 100).toFixed(0) : "0";
   const topFourShare = D.toolCalls > 0 ? ((D.tools || []).slice(0,4).reduce((s,t)=>s + (Number(t[1]) || 0), 0) / D.toolCalls * 100).toFixed(0) : "0";
-  const peakPct = sharePct(D.peakTokensDay.tokens);
+  const stepsPerActiveDay = D.activeDays > 0 ? Math.round(D.steps / D.activeDays) : 0;
+  const peakPct = D.steps > 0 ? (D.peakStepsDay.steps / D.steps * 100).toFixed(1) : "0.0";
   const heartbeats = Math.round(total / (70*60*24*365));
   const paperbacks = Math.round((total / 1.33 / 90000)/10000)*10000;
-  const hour = D.byHour.indexOf(Math.max(...D.byHour));
-  const busiestHour = hour < 0 ? 0 : hour;
-  const hourClock = String(busiestHour).padStart(2,"0") + ":00";
   const year = String(D.dateRange && D.dateRange.toDay || D.generatedAt || new Date().toISOString()).slice(0,4);
   const ROMAN = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
   const toRoman = (n) => { let x = Number(n); if(!Number.isFinite(x) || x < 1 || x > 3999) return String(n); let out = ""; for(const [v,s] of ROMAN){ while(x >= v){ out += s; x -= v; } } return out; };
   const streakRange = (() => {
     const given = D.longestStreakRange;
     if(given && given.fromDay && given.toDay) return given;
-    const days = (D.days || []).map(d=>d.day).sort();
+    const days = (D.activity || []).map(a=>a.day).sort();
     if(!days.length) return { fromDay:"", toDay:"" };
     let best = { fromDay:days[0], toDay:days[0] }, bestLen = 1, runLen = 1, runStart = days[0], prev = days[0];
     for(let i=1;i<days.length;i++){
@@ -80,9 +78,9 @@
         scene:CHOSEN.F23 || S.furnace(0)
       },
       pages: [
-        { overline:"Room I  ·  Engine No. 1", title:modelName(top.id), titleClass:"medium", metric:`${shortNum(top.tokens)} tokens`, metricSub:`${topShare}% of the year`, lead:"The main boiler.", sub:`${nums(top.msgs)} messages. The engine that carried the largest share of the year.`, scene:CP.furnace ? CP.furnace(0) : (CHOSEN.F23 || S.furnace(3)) },
-        { overline:"Room I  ·  Engine No. 2", title:modelName(second.id), titleClass:"medium", metric:`${shortNum(second.tokens)} tokens`, metricSub:`${sharePct(second.tokens)}% of the year`, lead:"The second boiler.", sub:`${nums(second.msgs)} messages. The second engine in the rotation kept the lights on.`, scene:CP.furnace ? CP.furnace(1) : (CHOSEN.F23 || S.furnace(1)) },
-        { overline:"Room I  ·  Engine No. 3", title:modelName(third.id), titleClass:"small", metric:`${shortNum(third.tokens)} tokens`, metricSub:"the bright condenser", lead:"The quick little engine.", sub:`${nums(third.msgs)} messages and ${sharePct(third.tokens)}% of the year. A smaller boiler, never far from the bench.`, scene:CP.furnace ? CP.furnace(2) : (CHOSEN.F23 || S.furnace(2)) }
+        { overline:"Room I  ·  Engine No. 1", title:modelName(top.id), titleClass:"medium", metric:`${shortNum(top.tokens)} tokens`, metricSub:`${topShare}% of the year`, lead:"The main boiler.", sub:`${nums(top.steps)} steps. The engine that carried the largest share of the year.`, scene:CP.furnace ? CP.furnace(0) : (CHOSEN.F23 || S.furnace(3)) },
+        { overline:"Room I  ·  Engine No. 2", title:modelName(second.id), titleClass:"medium", metric:`${shortNum(second.tokens)} tokens`, metricSub:`${sharePct(second.tokens)}% of the year`, lead:"The second boiler.", sub:`${nums(second.steps)} steps. The second engine in the rotation kept the lights on.`, scene:CP.furnace ? CP.furnace(1) : (CHOSEN.F23 || S.furnace(1)) },
+        { overline:"Room I  ·  Engine No. 3", title:modelName(third.id), titleClass:"small", metric:`${shortNum(third.tokens)} tokens`, metricSub:"the bright condenser", lead:"The quick little engine.", sub:`${nums(third.steps)} steps and ${sharePct(third.tokens)}% of the year. A smaller boiler, never far from the bench.`, scene:CP.furnace ? CP.furnace(2) : (CHOSEN.F23 || S.furnace(2)) }
       ],
       plate: {
         seal:"I", kicker:"Room I  ·  The Furnace", title:"The Engine", desc:"The fuel that kept the workshop moving.", icon:S.plateIcon("furnace"),
@@ -97,7 +95,7 @@
       intro: {
         overline:"Room II  ·  The Workbench",
         title:"Where the work gets <em>made.</em>",
-        lead:`${nums(D.toolCalls)} tool calls across ${nums(D.sessions)} sessions. ${nums(D.messages)} messages moved across the bench.`,
+        lead:`${nums(D.toolCalls)} tool calls across ${nums(D.sessions)} sessions. ${nums(D.prompts)} prompts and ${nums(D.steps)} steps moved across the bench.`,
         sub:"Every command, edit and glance is a movement of a tool. These are the ones your hand reached for most.",
         scene:CHOSEN.W23 || S.workbench("intro")
       },
@@ -108,7 +106,7 @@
       ],
       plate: {
         seal:"II", kicker:"Room II  ·  The Workbench", title:"The Hand", desc:"What the year made, one movement at a time.", icon:S.plateIcon("workbench"),
-        rows:[["Tool calls", nums(D.toolCalls)],["Sessions opened", nums(D.sessions)],["Messages carried", nums(D.messages)],["Most reached for", `${t1.name} · ${nums(t1.count)}`]],
+        rows:[["Tool calls", nums(D.toolCalls)],["Sessions", nums(D.sessions)],["Prompts", nums(D.prompts)],["Steps", nums(D.steps)]],
         footLeft:`${nums(D.toolCalls)} TOOL CALLS`, footRight:"PLATE II / IV"
       },
       schematicCopy:`The four busiest tools carried ${topFourShare}% of every movement made this year. ${t1.name} led the rail with ${nums(t1.count)} calls.`,
@@ -126,7 +124,7 @@
       pages: [
         { overline:"Room III  ·  The Deep Room", title:"Reasoning", titleClass:"medium", metric:`${shortNum(reasoning)} tokens`, metricSub:"thought before the answer", lead:"The room behind every answer.", sub:`${shortNum(reasoning)} reasoning tokens spent thinking before the first word went out. The dark water is where the work happens.`, scene:CP.library ? CP.library(0) : (CHOSEN.L1 || S.library("reasoning")) },
         { overline:"Room III  ·  The Archive", title:"Context", titleClass:"medium", metric:`${shortNum(cacheRead)} tokens read`, metricSub:`${shortNum(cacheWrite)} written to cache`, lead:"What the context held, it could hold again.", sub:`${shortNum(cacheRead)} tokens came back from cache and ${shortNum(cacheWrite)} were written into it. The shelves kept the context warm.`, scene:CP.library ? CP.library(1) : (CHOSEN.L1 || S.library("archive")) },
-        { overline:"Room III  ·  The Press", title:"The Press", titleClass:"medium", metric:`${shortNum(output)} tokens out`, metricSub:"written into the world", lead:"The press never cooled.", sub:`Replies, code, notes and small corrections. ${shortNum(output)} output tokens and ${nums(D.messages)} messages came off the same press.`, scene:CP.library ? CP.library(2) : (CHOSEN.L1 || S.library("press")) }
+        { overline:"Room III  ·  The Press", title:"The Press", titleClass:"medium", metric:`${shortNum(output)} tokens out`, metricSub:"written into the world", lead:"The press never cooled.", sub:`Replies, code, notes and small corrections. ${shortNum(output)} output tokens from ${nums(D.steps)} steps came off the same press.`, scene:CP.library ? CP.library(2) : (CHOSEN.L1 || S.library("press")) }
       ],
       plate: {
         seal:"III", kicker:"Room III  ·  The Library", title:"The Mind", desc:"The quiet room where the work was thought through.", icon:S.plateIcon("library"),
@@ -146,16 +144,16 @@
         scene:AV2 ? AV2.render("clock") : S.clock("intro")
       },
       pages: [
-        { overline:"Room IV  ·  The Days", title:"The lamp stayed on.", titleClass:"medium", metric:`${D.activeDays} of ${D.dayRange.days} days`, metricSub:"at the bench", lead:`${D.activeDays} of ${D.dayRange.days} days left a mark.`, sub:`From ${longDay(D.days[0].day)} to ${longDay(D.days[D.days.length-1].day)}, only ${D.dayRange.days-D.activeDays} days woke without one.`, scene:S.clock("days") },
+        { overline:"Room IV  ·  The Days", title:"The lamp stayed on.", titleClass:"medium", metric:`${D.activeDays} of ${D.dayRange.days} days`, metricSub:"at the bench", lead:`${D.activeDays} of ${D.dayRange.days} days left a mark.`, sub:`From ${longDay(D.dateRange.fromDay)} to ${longDay(D.dateRange.toDay)}, only ${D.dayRange.days-D.activeDays} days woke without one.`, scene:S.clock("days") },
         { overline:"Room IV  ·  The Streak", title:"The long run.", titleClass:"medium", metric:`${D.longestStreak} days unbroken`, metricSub:`${shortDay(streakRange.fromDay)} — ${shortDay(streakRange.toDay)}`, lead:"The longest unbroken run of the year.", sub:`From ${longDay(streakRange.fromDay)} to ${longDay(streakRange.toDay)}, the bench saw ${D.longestStreak} days of work without a gap.`, scene:S.clock("streak") },
-        { overline:"Room IV  ·  The Peak", title:"The day it ran hot.", titleClass:"medium", metric:`${shortNum(D.peakTokensDay.tokens)} tokens`, metricSub:`${longDay(D.peakTokensDay.day)} · ${nums(D.peakTokensDay.msgs)} messages`, lead:"One day ran hotter than the rest.", sub:`${nums(D.peakTokensDay.msgs)} messages in a single day, ${peakPct}% of all the tokens. The gauge pegged and the workshop kept going.`, scene:S.clock("peak") }
+        { overline:"Room IV  ·  The Peak", title:"The day it ran hot.", titleClass:"medium", metric:`${nums(D.peakStepsDay.steps)} steps`, metricSub:`${longDay(D.peakStepsDay.day)}`, lead:"One day ran hotter than the rest.", sub:`${nums(D.peakStepsDay.steps)} steps in a single day, ${peakPct}% of all the steps taken this year. The gauge pegged and the workshop kept going.`, scene:S.clock("peak") }
       ],
       plate: {
         seal:"IV", kicker:"Room IV  ·  The Clock", title:"The Clock", desc:"The time it took, and the days that showed up.", icon:S.plateIcon("clock"),
-        rows:[["Active days", `${D.activeDays} of ${D.dayRange.days}`],["Longest streak", `${D.longestStreak} days`],["Peak day", `${shortDay(D.peakTokensDay.day)} · ${shortNum(D.peakTokensDay.tokens)}`],["Busiest hour", `${hourClock} · ${nums(D.byHour[busiestHour])}`]],
+        rows:[["Active days", `${D.activeDays} of ${D.dayRange.days}`],["Longest streak", `${D.longestStreak} days`],["Peak day", `${shortDay(D.peakStepsDay.day)} · ${shortNum(D.peakStepsDay.steps)} steps`],["Steps per active day", nums(stepsPerActiveDay)]],
         footLeft:`${D.activeDays} DAYS AT THE BENCH`, footRight:"PLATE IV / IV"
       },
-      schematicCopy:`${D.activeDays} active days out of ${D.dayRange.days}, with a longest unbroken run of ${D.longestStreak} days from ${shortDay(streakRange.fromDay)} to ${shortDay(streakRange.toDay)}. The peak day was ${shortDay(D.peakTokensDay.day)} at ${shortNum(D.peakTokensDay.tokens)} tokens, and the busiest hour was ${hourClock} with ${nums(D.byHour[busiestHour])} messages.`,
+      schematicCopy:`${D.activeDays} active days out of ${D.dayRange.days}, with a longest unbroken run of ${D.longestStreak} days from ${shortDay(streakRange.fromDay)} to ${shortDay(streakRange.toDay)}. The peak day was ${shortDay(D.peakStepsDay.day)} at ${nums(D.peakStepsDay.steps)} steps; the bench averaged ${nums(stepsPerActiveDay)} steps per active day.`,
       summaryLead:"The clock kept honest time."
     }
   ];
@@ -202,9 +200,9 @@
       { key:"furnace", num:"I", name:"The Furnace", hero:shortNum(total), unit:"tokens through the fire", cols:"c2",
         cells:[["Models", D.modelCount],["Providers", D.providerCount],["Top engine", modelName(top.id)],["Top share", topShare+"%"]] },
       { key:"clock", num:"IV", name:"The Clock", hero:`${D.activeDays} / ${D.dayRange.days}`, unit:"days at the bench", cols:"c2",
-        cells:[["Longest streak", `${D.longestStreak} days`],["Peak day", `${shortDay(D.peakTokensDay.day)} · ${shortNum(D.peakTokensDay.tokens)}`],["Busiest hour", `${hourClock} · ${nums(D.byHour[busiestHour])}`],["Peak messages", nums(D.peakTokensDay.msgs)]] },
+        cells:[["Longest streak", `${D.longestStreak} days`],["Peak day", `${shortDay(D.peakStepsDay.day)} · ${shortNum(D.peakStepsDay.steps)} steps`],["Steps / active day", nums(stepsPerActiveDay)],["Prompts", nums(D.prompts)]] },
       { key:"workbench", num:"II", name:"The Workbench", hero:nums(D.toolCalls), unit:"tool calls on the bench", cols:"c2",
-        cells:[["Sessions", nums(D.sessions)],["Messages", nums(D.messages)],["Top tool", `${t1.name} · ${nums(t1.count)}`],["Next up", `${t2.name} · ${nums(t2.count)}`]] },
+        cells:[["Sessions", nums(D.sessions)],["Prompts", nums(D.prompts)],["Top tool", `${t1.name} · ${nums(t1.count)}`],["Next up", `${t2.name} · ${nums(t2.count)}`]] },
       { key:"library", num:"III", name:"The Library", hero:shortNum(cacheTotal), unit:"cached tokens kept", cols:"c3",
         cells:[["Reasoning", shortNum(reasoning)],["Output", shortNum(output)],["Cache read", shortNum(cacheRead)],["Cache write", shortNum(cacheWrite)],["Tool calls", nums(D.toolCalls)],["Models", String(D.modelCount)]] }
     ];
@@ -397,12 +395,39 @@
     skipBtn.classList.toggle("hidden", hideSkip);
   }
 
+  function fitSvgText(root){
+    for(const svg of root.querySelectorAll("svg")){
+      for(const t of svg.querySelectorAll("text")){
+        let g = t.parentElement, box = null;
+        while(g && g !== svg){
+          if(g.tagName === "g"){ const rect = [...g.children].find(c => c.tagName === "rect"); if(rect){ box = rect; break; } }
+          g = g.parentElement;
+        }
+        if(!box) continue;
+        const bx = Number(box.getAttribute("x")) || 0, by = Number(box.getAttribute("y")) || 0;
+        const bw = Number(box.getAttribute("width")) || 0, bh = Number(box.getAttribute("height")) || 0;
+        if(bw < 20 || bh < 10) continue;
+        let size = parseFloat(t.getAttribute("font-size") || getComputedStyle(t).fontSize);
+        if(!size) continue;
+        for(let i = 0; i < 30 && size > 12; i++){
+          const bb = t.getBBox();
+          const overlaps = bb.x < bx + bw && bb.x + bb.width > bx && bb.y < by + bh && bb.y + bb.height > by;
+          const inside = bb.x >= bx - 1 && bb.y >= by - 1 && bb.x + bb.width <= bx + bw + 1 && bb.y + bb.height <= by + bh + 1;
+          if(!overlaps || inside) break;
+          size -= 1;
+          t.setAttribute("font-size", size + "px");
+        }
+      }
+    }
+  }
+
   async function renderCurrent(){
     const step=STEPS[state.step];
     disposeCards();
     if(state.coverHandler){ window.removeEventListener("pointermove",state.coverHandler); state.coverHandler=null; }
     applyPalette(paletteForStep(step));
     stage.innerHTML=screenFor(step);
+    fitSvgText(stage);
     updateHud(step);
     bindCoverTilt(step);
     await mountCards(step);

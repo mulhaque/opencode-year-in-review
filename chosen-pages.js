@@ -35,7 +35,7 @@
 
   function furnace(i){
     const D = window.WORKSHOP_DATA; const total = D.tokens.totalProcessed; const m = D.models[i];
-    const shareN = total > 0 ? m.tokens/total*100 : 0; const share = shareN.toFixed(1); const tk = short(m.tokens); const ms = num(m.msgs);
+    const shareN = total > 0 ? m.tokens/total*100 : 0; const share = shareN.toFixed(1); const tk = short(m.tokens); const steps = num(m.steps);
     const name = modelName(m.id).toUpperCase();
     const header = '<rect x="170" y="24" width="380" height="30" rx="9" fill="var(--m4)" stroke="var(--m2)" stroke-width="2"/><text x="360" y="43" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" letter-spacing="1.8" fill="var(--cream)">ENGINE 0'+(i+1)+' · '+esc(name)+'</text>';
     if(i===0){
@@ -51,12 +51,12 @@
         '<g transform="translate(360 200) scale(.56) translate(-360 -226)"><path d="M266 300 C238 266 248 224 270 164 C286 208 314 238 298 286 C288 306 274 310 266 300 Z" fill="var(--glow)" class="c-flicker" opacity=".92"/><path d="M282 284 C266 262 270 236 282 204 C294 234 302 262 292 282 Z" fill="var(--coal)"/></g>' +
         '<text x="360" y="272" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="44" font-weight="800" fill="var(--m1)">'+share+'%</text>' +
         '<text x="360" y="292" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.8" fill="var(--faint)">OF THE YEAR</text>' +
-        '<g transform="translate(82 160)"><rect width="66" height="212" rx="16" fill="var(--stone)" stroke="var(--m2)" stroke-width="2.5"/><rect x="10" y="'+(190-180*shareN/100).toFixed(1)+'" width="46" height="'+(180*shareN/100).toFixed(1)+'" rx="10" fill="var(--glow)" opacity=".75" class="c-pulse"/><text x="33" y="238" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.5" fill="var(--cream)">SHARE</text></g>' +
-        '<g transform="translate(572 160)"><rect width="66" height="212" rx="16" fill="var(--stone)" stroke="var(--m2)" stroke-width="2.5"/><path d="M16 36 H50 M16 64 H50 M16 92 H50 M16 120 H50 M16 148 H50" stroke="var(--m3)" stroke-width="2.5"/><path d="M33 174 V64" stroke="var(--glow)" stroke-width="4"/><path d="M24 78 L33 62 L42 78" fill="none" stroke="var(--glow)" stroke-width="3.5"/><text x="33" y="196" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="0.7" fill="var(--cream)">MESSAGES</text><text x="33" y="213" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="700" fill="var(--m1)">'+esc(ms)+'</text></g>' +
+        '<g transform="translate(82 160)"><rect width="66" height="212" rx="16" fill="var(--stone)" stroke="var(--m2)" stroke-width="2.5"/><rect x="10" y="'+(190-180*shareN/100).toFixed(1)+'" width="46" height="'+(180*shareN/100).toFixed(1)+'" rx="10" fill="var(--glow)" opacity=".75" class="c-pulse"/><text x="33" y="202" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.5" fill="var(--cream)">SHARE</text></g>' +
+        '<g transform="translate(572 160)"><rect width="66" height="212" rx="16" fill="var(--stone)" stroke="var(--m2)" stroke-width="2.5"/><path d="M16 36 H50 M16 64 H50 M16 92 H50 M16 120 H50 M16 148 H50" stroke="var(--m3)" stroke-width="2.5"/><path d="M33 174 V64" stroke="var(--glow)" stroke-width="4"/><path d="M24 78 L33 62 L42 78" fill="none" stroke="var(--glow)" stroke-width="3.5"/><text x="33" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="0.7" fill="var(--cream)">STEPS</text><text x="33" y="204" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="700" fill="var(--m1)">'+esc(steps)+'</text></g>' +
         '<path d="M148 190 H212 M508 190 H572" stroke="var(--m2)" stroke-width="4"/>' +
         '<g fill="var(--glow)"><circle cx="184" cy="118" r="2.5" class="c-drift"/><circle cx="540" cy="126" r="2.2" class="c-drift"/><circle cx="170" cy="330" r="2"/><circle cx="554" cy="334" r="2.4"/></g>' +
         '</g>' +
-        plate({x:166,y:386,w:388,h:74,kicker:'TOKENS THROUGH THE FURNACE',value:esc(tk)+' TOKENS',sub:share+'% of the year · '+esc(ms)+' messages',size:34})
+        plate({x:166,y:386,w:388,h:74,kicker:'TOKENS THROUGH THE FURNACE',value:esc(tk)+' TOKENS',sub:share+'% of the year · '+esc(steps)+' steps',size:34})
       );
     }
     if(i===1){
@@ -79,7 +79,7 @@
         '<g fill="var(--glow)" opacity=".55"><circle class="c-drift" cx="276" cy="118" r="8"/><circle class="c-drift" cx="292" cy="98" r="5"/></g>' +
         '<g fill="var(--glow)"><circle cx="520" cy="150" r="2.4" class="c-drift"/><circle cx="178" cy="230" r="2"/></g>' +
         '</g>' +
-        plate({x:166,y:386,w:388,h:74,kicker:'TOKENS THROUGH THE SECOND BOILER',value:esc(tk)+' TOKENS',sub:share+'% of the year · '+esc(ms)+' messages',size:34})
+        plate({x:166,y:386,w:388,h:74,kicker:'TOKENS THROUGH THE SECOND BOILER',value:esc(tk)+' TOKENS',sub:share+'% of the year · '+esc(steps)+' steps',size:34})
       );
     }
     const fillH=(150*shareN/100);
@@ -101,7 +101,7 @@
       '<g fill="var(--glow)"><circle cx="210" cy="130" r="2.4" class="c-drift"/><circle cx="512" cy="296" r="2.4" class="c-drift"/><circle cx="160" cy="310" r="2"/></g>' +
       '<g fill="var(--glow)" opacity=".48"><circle class="c-drift" cx="360" cy="58" r="9"/><circle class="c-drift" cx="390" cy="40" r="6"/></g>' +
       '</g>' +
-      plate({x:150,y:386,w:420,h:74,kicker:'TOKENS THROUGH THE LITTLE CONDENSER',value:esc(tk)+' TOKENS',sub:share+'% of the year · '+esc(ms)+' messages',size:34})
+      plate({x:150,y:386,w:420,h:74,kicker:'TOKENS THROUGH THE LITTLE CONDENSER',value:esc(tk)+' TOKENS',sub:share+'% of the year · '+esc(steps)+' steps',size:34})
     );
   }
 
