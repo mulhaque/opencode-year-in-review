@@ -22,11 +22,16 @@
     return 'M'+pts.map(p=>p.join(' ')).join(' L ')+' Z';
   };
   const gear = (cx,cy,ro,ri,teeth,cls="") => '<g class="'+cls+'"><path d="'+gearPath(cx,cy,ro,ri,teeth)+'" fill="var(--stone)" stroke="var(--m2)" stroke-width="3.5"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(ri*.62).toFixed(1)+'" fill="none" stroke="var(--m3)" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(ri*.18).toFixed(1)+'" fill="var(--m2)"/></g>';
-  const plate = (v) => '<g transform="translate('+v.x+' '+v.y+')"><rect width="'+v.w+'" height="'+v.h+'" rx="11" fill="var(--stone)" stroke="var(--m2)" stroke-width="2.5"/><rect x="4" y="4" width="'+(v.w-8)+'" height="'+(v.h-8)+'" rx="8" fill="none" stroke="var(--line3)" stroke-width="1.3"/>' +
-    '<text x="'+v.w/2+'" y="23" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="1.8" fill="var(--glow)">'+esc(v.kicker)+'</text>' +
-    '<text x="'+v.w/2+'" y="'+(v.h-(v.sub?34:18))+'" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="'+(v.size||33)+'" font-weight="700" fill="var(--m1)">'+esc(v.value)+'</text>' +
-    (v.sub ? '<text x="'+v.w/2+'" y="'+(v.h-12)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1.3" fill="var(--faint)">'+esc(v.sub)+'</text>' : '') +
-    '</g>';
+  const plate = (v) => {
+    const top = v.y - 12;
+    const h = 90;
+    const valueY = h - (v.sub ? 31 : 14);
+    return '<g transform="translate('+v.x+' '+top+')"><rect width="'+v.w+'" height="'+h+'" rx="11" fill="var(--stone)" stroke="var(--m2)" stroke-width="2.5"/><rect x="4" y="4" width="'+(v.w-8)+'" height="'+(h-8)+'" rx="8" fill="none" stroke="var(--line3)" stroke-width="1.3"/>' +
+      '<text x="'+v.w/2+'" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="1.8" fill="var(--glow)">'+esc(v.kicker)+'</text>' +
+      '<text x="'+v.w/2+'" y="'+valueY+'" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="'+(v.size||33)+'" font-weight="700" fill="var(--m1)">'+esc(v.value)+'</text>' +
+      (v.sub ? '<text x="'+v.w/2+'" y="'+(h-9)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1.3" fill="var(--faint)">'+esc(v.sub)+'</text>' : '') +
+      '</g>';
+  };
 
   function furnace(i){
     const D = window.WORKSHOP_DATA; const total = D.tokens.totalProcessed; const m = D.models[i];
@@ -88,9 +93,9 @@
       '<path d="M360 322 C330 288 338 250 360 194 C378 242 400 276 388 312 C380 328 368 330 360 322 Z" fill="var(--glow)" class="c-flicker"/>' +
       '<path d="M354 306 C342 286 348 264 356 238 C368 262 374 284 366 304 Z" fill="var(--coal)"/>' +
       '<g fill="var(--add)" opacity=".7">'+[[310,256,9],[392,292,6],[414,234,8],[330,206,5],[376,182,4]].map(([x,y,r],j)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="'+(j%2?'c-drift':'c-pulse')+'"/>').join('')+'</g>' +
-      '<rect x="306" y="76" width="108" height="46" rx="9" fill="var(--stone)" stroke="var(--m2)" stroke-width="3"/>' +
-      '<text x="360" y="97" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.5" fill="var(--faint)">SHARE OF YEAR</text>' +
-      '<text x="360" y="116" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="24" font-weight="700" fill="var(--m1)">'+share+'%</text>' +
+      '<rect x="306" y="60" width="108" height="64" rx="9" fill="var(--stone)" stroke="var(--m2)" stroke-width="3"/>' +
+      '<text x="360" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.5" fill="var(--faint)">SHARE OF YEAR</text>' +
+      '<text x="360" y="112" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="24" font-weight="700" fill="var(--m1)">'+share+'%</text>' +
       '<path d="M192 180 H232 M488 180 H528" stroke="var(--m2)" stroke-width="4"/><path d="M196 180 V252 H224 V276 M524 180 V252 H496 V276" fill="none" stroke="var(--m3)" stroke-width="3"/>' +
       '<g transform="translate(164 208)"><circle r="24" fill="var(--stone)" stroke="var(--m2)" stroke-width="2.5"/><path d="M-10 2 L-2 10 L12 -8" fill="none" stroke="var(--glow)" stroke-width="3"/></g>' +
       '<g fill="var(--glow)"><circle cx="210" cy="130" r="2.4" class="c-drift"/><circle cx="512" cy="296" r="2.4" class="c-drift"/><circle cx="160" cy="310" r="2"/></g>' +
