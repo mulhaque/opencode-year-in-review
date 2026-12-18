@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Lamplit Workshop · OpenCode Year in Review</title>
+  <meta name="description" content="A year in small machines. Your OpenCode workshop ledger.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,500..800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <div id="ambient"></div>
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <div id="vignette"></div>
+    <header class="hud">
+      <div class="brand-chip"><span class="brand-mark"></span> The Lamplit Workshop <span class="thin">/</span> OpenCode</div>
+      <nav class="progress" id="progress" aria-label="Rooms"></nav>
+      <div class="hud-right">
+        <button class="hud-btn" id="skipBtn" type="button">Skip to spread</button>
+      </div>
+    </header>
+    <main id="stage"></main>
+    <div id="curtain"></div>
+  </div>
+  <script src="data.js"></script>
+  <script src="art-v2.js"></script>
+  <script src="art-refined.js"></script>
+  <script src="chosen-pages.js"></script>
+  <script src="scenes.js"></script>
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
